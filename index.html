@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeCraft Task 2 — Stopwatch</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Poppins", sans-serif; }
+    body {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh; background: linear-gradient(135deg, #6C5CE7, #00B894); color: #fff;
+    }
+    h1 { margin-bottom: 20px; font-size: 2em; letter-spacing: 1px; }
+    .stopwatch {
+      background: rgba(255,255,255,0.1); padding: 30px; border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2); text-align: center; width: 300px;
+    }
+    .time { font-size: 2.5em; margin-bottom: 20px; }
+    .buttons button {
+      padding: 10px 20px; margin: 5px; border: none; border-radius: 8px;
+      background: #fff; color: #333; font-weight: bold; cursor: pointer; transition: 0.2s;
+    }
+    .buttons button:hover { background: #00B894; color: #fff; }
+    .laps {
+      margin-top: 15px; max-height: 150px; overflow-y: auto; background: rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 10px; text-align: left; font-size: 0.9em;
+    }
+    .laps div { margin: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 2px; }
+  </style>
+</head>
+<body>
+  <h1>⏱️ Stopwatch</h1>
+  <div class="stopwatch">
+    <div class="time" id="display">00:00:00.00</div>
+    <div class="buttons">
+      <button id="startStopBtn">Start</button>
+      <button id="lapBtn" disabled>Lap</button>
+      <button id="resetBtn" disabled>Reset</button>
+    </div>
+    <div class="laps" id="laps"></div>
+  </div>
+
+  <script>
+    let startTime = 0, elapsedTime = 0, timerInterval;
+    const display = document.getElementById("display");
+    const startStopBtn = document.getElementById("startStopBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const lapBtn = document.getElementById("lapBtn");
+    const lapsContainer = document.getElementById("laps");
+
+    function formatTime(ms) {
+      const hours = Math.floor(ms / 3600000);
+      const minutes = Math.floor((ms % 3600000) / 60000);
+      const seconds = Math.floor((ms % 60000) / 1000);
+      const centiseconds = Math.floor((ms % 1000) / 10);
+      return (
+        String(hours).padStart(2, "0") + ":" +
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0") + "." +
+        String(centiseconds).padStart(2, "0")
+      );
+    }
+
+    function updateDisplay() {
+      const current = Date.now() - startTime + elapsedTime;
+      display.textContent = formatTime(current);
+    }
+
+    startStopBtn.addEventListener("click", () => {
+      if (!timerInterval) {
+        startTime = Date.now();
+        timerInterval = setInterval(updateDisplay, 10);
+        startStopBtn.textContent = "Pause";
+        resetBtn.disabled = false;
+        lapBtn.disabled = false;
+      } else {
+        clearInterval(timerInterval);
+        elapsedTime += Date.now() - startTime;
+        timerInterval = null;
+        startStopBtn.textContent = "Resume";
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      startTime = 0; elapsedTime = 0; timerInterval = null;
+      display.textContent = "00:00:00.00";
+      startStopBtn.textContent = "Start";
+      lapBtn.disabled = true; resetBtn.disabled = true;
+      lapsContainer.innerHTML = "";
+    });
+
+    lapBtn.addEventListener("click", () => {
+      const timeText = display.textContent;
+      const lap = document.createElement("div");
+      lap.textContent = "Lap " + (lapsContainer.children.length + 1) + ": " + timeText;
+      lapsContainer.prepend(lap);
+    });
+  </script>
+</body>
+</html>
